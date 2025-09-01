@@ -1,0 +1,41 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: pe.ffernacu.kafka-event
+
+  cloud.stream:
+    function:
+      definition:
+        consumer,
+        producer
+    bindings:
+      consumer-in-0:
+        destination: ${TOPIC_LISTENER:topic-handle}
+        group: ${TOPIC_LISTENER:topic-handle}-cg-01
+        consumer:
+          useNativeDecoding: true
+      producer-out-0:
+        destination: ${TOPIC_PUBLISHER:topic-notification}
+        producer:
+          useNativeEncoding: true
+    kafka:
+      binder:
+        brokers: ${BROKER_SERVER:localhost:9092}
+        autoCreateTopics: false
+        configuration:
+          acks: all
+          retries: 3
+          allow.auto.create.topics: false
+          auto.offset.reset: earliest
+          sasl.mechanism: PLAIN
+          security.protocol: PLAINTEXT
+      bindings:
+        consumer-in-0:
+          consumer:
+            configuration:
+              value.deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+    instanceCount: 1
+    instanceIndex: 0
+    bindingsRetryIntervals: 10
+
